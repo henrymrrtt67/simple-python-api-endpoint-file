@@ -1,23 +1,20 @@
 """
 Orders API: a small REST API built with FastAPI, Pydantic and SQLite.
 
-Run from the top python-practice folder, with the virtual environment activated:
-    uvicorn main:app --reload --app-dir 08_fastapi_orders
+Run from this folder, with the virtual environment activated:
+    uvicorn main:app --reload
 
 Interactive docs (Swagger UI): http://127.0.0.1:8000/docs
 """
 
-from curses import error
 import sqlite3
-import anthropic
-
 from pathlib import Path
-from classifier import classify
 
-
+import anthropic
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from classifier import classify
 
 DB_FILE = Path(__file__).parent / "orders.db"
 VALID_STATUSES = {"pending", "completed", "cancelled", "refunded"}
