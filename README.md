@@ -21,20 +21,15 @@ A small REST API for managing orders, built with **FastAPI**, **Pydantic** and *
 
 ## Running it
 
-Requires Python 3.10 or newer.
+From the top `python-practice` folder:
 
 ```powershell
-git clone https://github.com/henrymrrtt67/simple-python-api-endpoint-file.git
-cd simple-python-api-endpoint-file
-
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 
-uvicorn main:app --reload
+uvicorn main:app --reload --app-dir 08_fastapi_orders
 ```
-
-On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
 
 Then open <http://127.0.0.1:8000/docs> to try the endpoints in your browser.
 

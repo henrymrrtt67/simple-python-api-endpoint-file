@@ -1,22 +1,29 @@
 """
 Orders API: a small REST API built with FastAPI, Pydantic and SQLite.
 
-Run from this folder, with the virtual environment activated:
-    uvicorn main:app --reload
+Run from the top python-practice folder, with the virtual environment activated:
+    uvicorn main:app --reload --app-dir 08_fastapi_orders
 
 Interactive docs (Swagger UI): http://127.0.0.1:8000/docs
 """
 
+from curses import error
 import sqlite3
+import anthropic
+
 from pathlib import Path
+from classifier import classify
+
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
+
 
 DB_FILE = Path(__file__).parent / "orders.db"
 VALID_STATUSES = {"pending", "completed", "cancelled", "refunded"}
 
 app = FastAPI(title="Orders API")
+client = anthropic.Anthropic()
 
 
 # ---------- Database Setup ----------
@@ -57,6 +64,9 @@ def get_db():
     finally:
         conn.close()
 
+
+class ClassifyRequest(BaseModel):
+    message: str = Field(min_length=1)
 
 
 class OrderCreate(BaseModel):
@@ -125,3 +135,12 @@ def delete_order(order_id: int, db: sqlite3.Connection = Depends(get_db)) -> Non
     db.commit()
     if cursor.rowcount == 0:
         raise HTTPException(status_code=404, detail="Order not found")
+
+@app.post("/classify")
+def classify_message(request: ClassifyRequest) -> dict:
+    """Classify a message using the Anthropic API."""
+    try:
+        return classify(client, request.message)
+    except anthropic.APIError as error:
+        print(f"Anthropic API error: {error}")
+        raise HTTPException(status_code=502, detail="Classification service unavailable")
